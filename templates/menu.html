@@ -1,805 +1,318 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Carta del Restaurante</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --bg: #f6f3ee;
-      --surface: #ffffff;
-      --surface-soft: #fbf9f6;
-      --ink: #1b1917;
-      --muted: #666059;
-      --gold: #a67c37;
-      --gold-soft: rgba(166, 124, 55, 0.12);
-      --border: #e6dfd5;
-      --ok-bg: #e9f5ee;
-      --ok-ink: #1c5b3a;
-      --err-bg: #fbeae8;
-      --err-ink: #8f2922;
-      --shadow: 0 10px 30px rgba(27, 25, 23, 0.06);
-    }
-
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-
-    body {
-      margin: 0;
-      font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-      background: radial-gradient(circle at top right, #efe8dc 0%, var(--bg) 52%);
-      color: var(--ink);
-      padding-bottom: 110px;
-    }
-
-    .container { max-width: 1140px; margin: 0 auto; padding: 24px 20px; }
-
-    .hero {
-      background: linear-gradient(135deg, #1b1917 0%, #2c2723 100%);
-      color: #faf7f2;
-      padding: 28px 30px;
-      border-radius: 22px;
-      box-shadow: var(--shadow);
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 20px;
-      border: 1px solid rgba(212, 175, 106, 0.25);
-    }
-
-    .brand-kicker {
-      color: #d4af6a;
-      text-transform: uppercase;
-      letter-spacing: 0.16em;
-      font-size: 11px;
-      font-weight: 700;
-      margin-bottom: 6px;
-    }
-
-    .hero h1 {
-      font-family: "Cormorant Garamond", Georgia, serif;
-      font-size: clamp(30px, 4vw, 42px);
-      line-height: 1.05;
-      margin: 0 0 6px;
-      font-weight: 700;
-    }
-
-    .hero p { margin: 0; color: #d6cfc4; font-size: 14px; }
-
-    .mesa-controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .mesa-select {
-      background: #25211e;
-      color: #faf7f2;
-      border: 1px solid rgba(212, 175, 106, 0.45);
-      padding: 10px 14px;
-      border-radius: 12px;
-      font-weight: 600;
-      font-size: 14px;
-      cursor: pointer;
-    }
-
-    .btn-ghost-gold {
-      background: transparent;
-      color: #f3dfb8;
-      border: 1px solid rgba(212, 175, 106, 0.4);
-      padding: 10px 14px;
-      border-radius: 12px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .btn-ghost-gold:hover {
-      background: rgba(212, 175, 106, 0.14);
-      transform: translateY(-1px);
-    }
-
-    .toolbar {
-      margin: 20px 0 26px;
-      background: var(--surface);
-      padding: 14px 18px;
-      border-radius: 18px;
-      border: 1px solid var(--border);
-      box-shadow: 0 4px 16px rgba(27, 25, 23, 0.04);
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 14px;
-      position: sticky;
-      top: 12px;
-      z-index: 20;
-    }
-
-    .cats-nav { display: flex; flex-wrap: wrap; gap: 8px; }
-
-    .cat-pill {
-      text-decoration: none;
-      color: var(--ink);
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      padding: 8px 15px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 600;
-      transition: all 0.2s ease;
-    }
-
-    .cat-pill:hover {
-      background: var(--gold-soft);
-      border-color: var(--gold);
-      color: #6f4e18;
-    }
-
-    .filters-box {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .search-input {
-      padding: 9px 14px;
-      border-radius: 11px;
-      border: 1px solid var(--border);
-      background: var(--surface-soft);
-      color: var(--ink);
-      font-size: 13px;
-      min-width: 210px;
-      outline: none;
-    }
-
-    .search-input:focus { border-color: var(--gold); background: #fff; }
-
-    .check-disp {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--muted);
-      cursor: pointer;
-    }
-
-    .seccion-titulo {
-      font-family: "Cormorant Garamond", Georgia, serif;
-      font-size: 30px;
-      font-weight: 700;
-      margin: 34px 0 16px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-    }
-
-    .seccion-titulo span {
-      font-family: "Plus Jakarta Sans", sans-serif;
-      font-size: 12px;
-      color: var(--gold);
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      font-weight: 700;
-    }
-
-    .grid-productos {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
-      gap: 20px;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      overflow: hidden;
-      box-shadow: var(--shadow);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      transition: transform 0.22s ease, box-shadow 0.22s ease;
-    }
-
-    .card:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 16px 34px rgba(27, 25, 23, 0.09);
-    }
-
-    .card.agotado { opacity: 0.62; filter: grayscale(0.35); }
-    .card.agotado:hover { transform: none; }
-
-    .card img {
-      width: 100%;
-      height: 170px;
-      object-fit: cover;
-      display: block;
-    }
-
-    .card-body { padding: 16px 18px 18px; }
-
-    .badge-agotado {
-      display: inline-block;
-      background: var(--err-bg);
-      color: var(--err-ink);
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      padding: 4px 9px;
-      border-radius: 999px;
-      margin-bottom: 8px;
-    }
-
-    .card h3 {
-      margin: 0 0 4px;
-      font-size: 18px;
-      font-weight: 700;
-    }
-
-    .maridaje-txt {
-      display: block;
-      font-size: 12px;
-      color: var(--gold);
-      font-weight: 600;
-      margin-bottom: 10px;
-    }
-
-    .price {
-      font-size: 18px;
-      font-weight: 700;
-      margin: 0 0 12px;
-      color: var(--ink);
-    }
-
-    .nota-input {
-      width: 100%;
-      padding: 9px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface-soft);
-      font-size: 13px;
-      margin-bottom: 10px;
-      outline: none;
-    }
-
-    .nota-input:focus { border-color: var(--gold); background: #fff; }
-
-    .btn-agregar {
-      width: 100%;
-      padding: 11px 14px;
-      border: none;
-      border-radius: 11px;
-      background: var(--ink);
-      color: #faf7f2;
-      font-weight: 600;
-      font-size: 14px;
-      cursor: pointer;
-      transition: background 0.2s ease, transform 0.15s ease;
-    }
-
-    .btn-agregar:hover:not(:disabled) {
-      background: var(--gold);
-      color: #fff;
-    }
-
-    .btn-agregar:disabled {
-      background: #cfc8be;
-      color: #666059;
-      cursor: not-allowed;
-    }
-
-    .pedido-panel {
-      margin-top: 40px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 24px 26px;
-      box-shadow: var(--shadow);
-    }
-
-    .pedido-panel h2 {
-      font-family: "Cormorant Garamond", Georgia, serif;
-      font-size: 30px;
-      margin: 0 0 14px;
-    }
-
-    #lista-pedido {
-      list-style: none;
-      padding: 0;
-      margin: 0 0 18px;
-    }
-
-    .item-pedido-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      padding: 10px 0;
-      border-bottom: 1px solid var(--border);
-      font-size: 14px;
-    }
-
-    .btn-quitar {
-      background: transparent;
-      border: 1px solid #dccfc2;
-      color: var(--muted);
-      padding: 5px 10px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .btn-quitar:hover {
-      background: var(--err-bg);
-      color: var(--err-ink);
-      border-color: transparent;
-    }
-
-    .total-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 20px;
-      font-weight: 700;
-      padding-top: 6px;
-    }
-
-    .btn-enviar {
-      width: 100%;
-      margin-top: 16px;
-      padding: 14px 18px;
-      border: none;
-      border-radius: 13px;
-      background: linear-gradient(135deg, #9b702b 0%, #b88a3e 100%);
-      color: #ffffff;
-      font-size: 15px;
-      font-weight: 700;
-      letter-spacing: 0.02em;
-      cursor: pointer;
-      box-shadow: 0 8px 20px rgba(155, 112, 43, 0.25);
-      transition: transform 0.18s ease, filter 0.18s ease;
-    }
-
-    .btn-enviar:hover { transform: translateY(-1px); filter: brightness(1.04); }
-
-    .aviso {
-      margin-top: 14px;
-      padding: 12px 16px;
-      border-radius: 12px;
-      font-size: 14px;
-      font-weight: 600;
-      display: none;
-    }
-
-    .aviso.ok { display: block; background: var(--ok-bg); color: var(--ok-ink); }
-    .aviso.error { display: block; background: var(--err-bg); color: var(--err-ink); }
-
-    .estado-mesa-box {
-      margin-top: 24px;
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px 18px;
-    }
-
-    .estado-mesa-box h3 {
-      margin: 0 0 10px;
-      font-size: 15px;
-      font-weight: 700;
-    }
-
-    .estado-pedido-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      padding: 8px 0;
-      border-bottom: 1px dashed var(--border);
-      font-size: 13px;
-    }
-
-    .estado-pedido-item:last-child { border-bottom: none; }
-
-    .pill-estado {
-      background: var(--gold-soft);
-      color: #6f4e18;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-    }
-
-    .floating-bar {
-      position: fixed;
-      left: 50%;
-      bottom: 16px;
-      transform: translateX(-50%);
-      width: min(680px, calc(100% - 28px));
-      background: #1b1917;
-      color: #faf7f2;
-      padding: 12px 18px;
-      border-radius: 16px;
-      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.22);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      z-index: 30;
-      border: 1px solid rgba(212, 175, 106, 0.35);
-    }
-
-    .floating-bar a {
-      text-decoration: none;
-      background: #d4af6a;
-      color: #1b1917;
-      padding: 8px 14px;
-      border-radius: 10px;
-      font-weight: 700;
-      font-size: 13px;
-      white-space: nowrap;
-    }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <header class="hero">
-      <div>
-        <div class="brand-kicker">Experiencia de Mesa · En Vivo</div>
-        <h1>Carta del Restaurante</h1>
-        <p>Elige tu mesa, explora nuestras secciones y envía tu comanda al instante.</p>
-      </div>
-      <div class="mesa-controls">
-        <label for="selector-mesa" style="font-size:13px; color:#e6dfd5;">Mesa activa:</label>
-        <select id="selector-mesa" class="mesa-select" onchange="cambiarMesa()">
-          <option value="01" {% if mesa == "01" %}selected{% endif %}>Mesa 01</option>
-          <option value="02" {% if mesa == "02" %}selected{% endif %}>Mesa 02</option>
-          <option value="03" {% if mesa == "03" %}selected{% endif %}>Mesa 03</option>
-          <option value="04" {% if mesa == "04" %}selected{% endif %}>Mesa 04</option>
-          <option value="05" {% if mesa == "05" %}selected{% endif %}>Mesa 05</option>
-          <option value="06" {% if mesa == "06" %}selected{% endif %}>Mesa 06</option>
-          <option value="07" {% if mesa == "07" %}selected{% endif %}>Mesa 07</option>
-          <option value="08" {% if mesa == "08" %}selected{% endif %}>Mesa 08</option>
-          <option value="09" {% if mesa == "09" %}selected{% endif %}>Mesa 09</option>
-          <option value="10" {% if mesa == "10" %}selected{% endif %}>Mesa 10</option>
-        </select>
-        <button type="button" class="btn-ghost-gold" onclick="enviarSolicitudMesa('Llamar al mesero')">Llamar mesero</button>
-        <button type="button" class="btn-ghost-gold" onclick="enviarSolicitudMesa('Pedir la cuenta')">Pedir cuenta</button>
-      </div>
-    </header>
-
-    <div class="toolbar">
-      <nav class="cats-nav">
-        {% for cat in categorias %}
-          <a class="cat-pill" href="#sec-{{ cat | replace(' ', '_') }}">{{ cat }}</a>
-        {% endfor %}
-      </nav>
-
-      <div class="filters-box">
-        <input id="buscador-menu" type="text" class="search-input" placeholder="Buscar plato o bebida..." oninput="filtrarMenu()" />
-        <label class="check-disp">
-          <input id="solo-disponibles" type="checkbox" onchange="filtrarMenu()" />
-          Solo disponibles
-        </label>
-      </div>
-    </div>
-
-    <div id="contenedor-secciones">
-      {% for cat in categorias %}
-        {% set items_cat = productos | selectattr("categoria", "equalto", cat) | list %}
-        {% if items_cat %}
-          <section id="sec-{{ cat | replace(' ', '_') }}" class="seccion-cat">
-            <h2 class="seccion-titulo">
-              {{ cat }}
-              <span>Selección de la casa</span>
-            </h2>
-            <div class="grid-productos">
-              {% for p in items_cat %}
-                {% set esta_disp = p.disponible if p.disponible is not none else True %}
-                <article
-                  class="card{% if not esta_disp %} agotado{% endif %}"
-                  data-prod-id="{{ p.id }}"
-                  data-nombre="{{ p.nombre | lower }}"
-                  data-disponible="{{ 'true' if esta_disp else 'false' }}"
-                >
-                  {% if p.imagen %}
-                    <img src="{{ p.imagen }}" alt="{{ p.nombre }}" />
-                  {% endif %}
-                  <div class="card-body">
-                    <div class="estado-slot">
-                      {% if not esta_disp %}
-                        <span class="badge-agotado">AGOTADO</span>
-                      {% endif %}
-                    </div>
-                    <h3>{{ p.nombre }}</h3>
-                    {% if p.maridaje %}
-                      <span class="maridaje-txt">{{ p.maridaje }}</span>
-                    {% endif %}
-                    <p class="price">{{ p.precio | cop }}</p>
-                    <input
-                      type="text"
-                      id="nota-{{ p.id }}"
-                      class="nota-input"
-                      placeholder="Nota para cocina (ej: sin cebolla)"
-                      {% if not esta_disp %}disabled{% endif %}
-                    />
-                    <button
-                      type="button"
-                      class="btn-agregar"
-                      data-id="{{ p.id }}"
-                      data-nombre="{{ p.nombre }}"
-                      data-precio="{{ p.precio }}"
-                      {% if not esta_disp %}disabled{% endif %}
-                      onclick="agregarDesdeBoton(this)"
-                    >
-                      {% if esta_disp %}Agregar al pedido{% else %}No disponible{% endif %}
-                    </button>
-                  </div>
-                </article>
-              {% endfor %}
-            </div>
-          </section>
-        {% endif %}
-      {% endfor %}
-    </div>
-
-    <section id="tu-pedido" class="pedido-panel">
-      <h2>Tu Pedido</h2>
-      <ul id="lista-pedido"></ul>
-      <div class="total-row">
-        <span>Total estimado</span>
-        <span id="total-pedido">$0</span>
-      </div>
-      <button type="button" class="btn-enviar" onclick="enviarPedido()">Enviar Pedido a Cocina</button>
-      <div id="mensaje-aviso" class="aviso"></div>
-
-      <div class="estado-mesa-box">
-        <h3>Seguimiento en vivo de tu mesa</h3>
-        <div id="seguimiento-mesa">
-          <span style="color:var(--muted); font-size:13px;">Sin comandas registradas aún en esta mesa.</span>
-        </div>
-      </div>
-    </section>
-  </div>
-
-  <div class="floating-bar">
-    <div style="font-size:13px;">
-      <strong id="resumen-flotante-items">0 productos</strong> · <span id="resumen-flotante-total">$0</span>
-    </div>
-    <a href="#tu-pedido">Ver pedido</a>
-  </div>
+<script type="application/json" id="categorias-json">{{ categorias | tojson }}</script>
 
   <script>
-    let carrito = [];
+    var carrito = [];
+    var comensal = { nombre: "", telefono: "" };
+    var calificacionEstrellas = 5;
+    var categoriasLista = JSON.parse(document.getElementById("categorias-json").textContent || "[]");
+    var indiceCategoriaActual = 0;
 
-    function mostrarAviso(texto, tipo) {
-      const el = document.getElementById("mensaje-aviso");
-      el.textContent = typeof texto === "string" ? texto : "Aviso del sistema.";
-      el.className = "aviso " + (tipo || "ok");
+    function obtenerMesaActual() {
+      var sel = document.getElementById("selector-mesa");
+      if (sel && sel.value) return sel.value;
+      return document.body.getAttribute("data-mesa") || "01";
     }
 
-    function formatoCOP(valor) {
-      const n = Number(valor) || 0;
-      return "$" + n.toLocaleString("es-CO");
-    }
-
-    function etiquetaEstado(estado) {
-      const mapa = {
-        pendiente: "Pendiente",
-        en_preparacion: "En preparación",
-        listo: "Listo para servir",
-        entregado: "Entregado",
-        aviso_mesa: "Atención en mesa",
-      };
-      return mapa[estado] || (estado || "Pendiente");
-    }
-
-    function cambiarMesa() {
-      const mesa = document.getElementById("selector-mesa").value;
-      const url = new URL(window.location.href);
-      url.searchParams.set("mesa", mesa);
-      window.history.replaceState({}, "", url.toString());
-      mostrarAviso("Mesa activa actualizada a Mesa " + mesa + ".", "ok");
-      cargarEstadoMesa();
-    }
-
-    function filtrarMenu() {
-      const texto = (document.getElementById("buscador-menu").value || "").trim().toLowerCase();
-      const soloDisp = document.getElementById("solo-disponibles").checked;
-
-      document.querySelectorAll(".seccion-cat").forEach((sec) => {
-        let visibles = 0;
-        sec.querySelectorAll(".card").forEach((card) => {
-          const nombre = card.getAttribute("data-nombre") || "";
-          const disp = card.getAttribute("data-disponible") === "true";
-          const ok = (!texto || nombre.includes(texto)) && (!soloDisp || disp);
-          card.style.display = ok ? "flex" : "none";
-          if (ok) visibles += 1;
-        });
-        sec.style.display = visibles > 0 ? "block" : "none";
+    function irAPantalla(idPantalla) {
+      document.querySelectorAll(".pantalla").forEach(function (sec) {
+        sec.classList.remove("activa");
       });
+      var destino = document.getElementById(idPantalla);
+      if (destino) destino.classList.add("activa");
+
+      actualizarBarraFlotante();
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    function aplicarDisponibilidadEnDOM(productos) {
-      if (!Array.isArray(productos)) return;
-      productos.forEach((p) => {
-        const card = document.querySelector('.card[data-prod-id="' + p.id + '"]');
-        if (!card) return;
-        const disp = p.disponible !== false;
-        card.setAttribute("data-disponible", disp ? "true" : "false");
-        card.classList.toggle("agotado", !disp);
-
-        const slot = card.querySelector(".estado-slot");
-        if (slot) {
-          slot.innerHTML = disp ? "" : '<span class="badge-agotado">AGOTADO</span>';
-        }
-
-        const notaInput = card.querySelector(".nota-input");
-        if (notaInput) notaInput.disabled = !disp;
-
-        const btn = card.querySelector(".btn-agregar");
-        if (btn) {
-          btn.disabled = !disp;
-          btn.textContent = disp ? "Agregar al pedido" : "No disponible";
-        }
-      });
-      filtrarMenu();
+    function actualizarBarraFlotante() {
+      var bar = document.getElementById("barra-flotante");
+      var menuActiva = document.getElementById("pantalla-menu").classList.contains("activa");
+      if (menuActiva && carrito.length > 0) {
+        bar.classList.add("visible");
+      } else {
+        bar.classList.remove("visible");
+      }
     }
 
-    function renderSeguimientoMesa(pedidos) {
-      const cont = document.getElementById("seguimiento-mesa");
-      if (!cont) return;
+    function iniciarMenu() {
+      var nom = document.getElementById("input-nombre").value.trim();
+      var tel = document.getElementById("input-telefono").value.trim();
+      var aviso = document.getElementById("aviso-registro");
 
-      if (!Array.isArray(pedidos) || pedidos.length === 0) {
-        cont.innerHTML = '<span style="color:var(--muted); font-size:13px;">Sin comandas registradas aún en esta mesa.</span>';
+      if (!nom || !tel) {
+        aviso.textContent = "Por favor escribe tu nombre y apellidos y tu número de teléfono.";
+        aviso.className = "aviso-alerta error";
         return;
       }
 
-      cont.innerHTML = "";
-      pedidos.slice(0, 4).forEach((ped) => {
-        const resumenItems = (ped.items || []).map((it) => it.cantidad + "x " + it.nombre).join(", ");
-        const row = document.createElement("div");
-        row.className = "estado-pedido-item";
-        row.innerHTML =
-          "<div><strong>" + (ped.creado_en || "") + "</strong> · " + resumenItems + "</div>" +
-          '<span class="pill-estado">' + etiquetaEstado(ped.estado) + "</span>";
-        cont.appendChild(row);
+      aviso.className = "aviso-alerta";
+      comensal.nombre = nom;
+      comensal.telefono = tel;
+
+      var mesaActual = obtenerMesaActual();
+      document.getElementById("badge-comensal").textContent = nom;
+      document.getElementById("badge-telefono").textContent = tel;
+      document.getElementById("resumen-nombre").textContent = nom;
+      document.getElementById("resumen-telefono").textContent = tel;
+      document.getElementById("resumen-mesa").textContent = mesaActual;
+
+      irAPantalla("pantalla-menu");
+      irACategoriaIndice(0);
+    }
+
+    function irACategoriaIndice(idx) {
+      if (idx < 0 || idx >= categoriasLista.length) return;
+      indiceCategoriaActual = idx;
+      var targetSlug = String(categoriasLista[idx]).replace(/ /g, "_");
+
+      document.querySelectorAll(".tab-btn").forEach(function (b, i) {
+        b.classList.toggle("active", i === idx);
       });
+
+      document.querySelectorAll(".seccion-cat").forEach(function (sec) {
+        sec.classList.toggle("visible", sec.id === "cat-" + targetSlug);
+      });
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    async function cargarEstadoMesa() {
-      const mesa = document.getElementById("selector-mesa").value;
-      try {
-        const res = await fetch("/api/mesa/" + encodeURIComponent(mesa) + "/estado");
-        if (!res.ok) return;
-        const data = await res.json();
-        renderSeguimientoMesa(data.pedidos || []);
-      } catch (_) {}
+    function seleccionarCategoriaPorBoton(btn) {
+      var idx = Number(btn.getAttribute("data-idx"));
+      document.getElementById("buscador-platos").value = "";
+      filtrarPlatos();
+      irACategoriaIndice(idx);
     }
 
-    async function sincronizarEnVivo() {
-      try {
-        const res = await fetch("/api/menu");
-        if (res.ok) {
-          const data = await res.json();
-          aplicarDisponibilidadEnDOM(data.productos || []);
-        }
-      } catch (_) {}
-      await cargarEstadoMesa();
-    }
-
-    function agregarDesdeBoton(btn) {
-      const id = Number(btn.getAttribute("data-id"));
-      const nombre = btn.getAttribute("data-nombre") || "";
-      const precio = Number(btn.getAttribute("data-precio")) || 0;
-      const notaInput = document.getElementById("nota-" + id);
-      const nota = notaInput ? notaInput.value.trim() : "";
-
-      carrito.push({ id, nombre, precio, cantidad: 1, nota });
-      if (notaInput) notaInput.value = "";
+    function irAComanda() {
+      if (!comensal.nombre || !comensal.telefono) {
+        irAPantalla("pantalla-registro");
+        return;
+      }
+      document.getElementById("resumen-mesa").textContent = obtenerMesaActual();
       renderCarrito();
-      mostrarAviso('Agregaste "' + nombre + '" a tu pedido.', "ok");
+      irAPantalla("pantalla-carrito");
     }
 
-    function quitarItem(index) {
-      carrito.splice(index, 1);
+    function toggleChip(el) {
+      el.classList.toggle("active");
+    }
+
+    document.querySelectorAll(".btn-add-plato").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var card = btn.closest(".card-plato");
+        if (!card) return;
+        var id = Number(card.getAttribute("data-id"));
+        var nombre = card.getAttribute("data-titulo") || "";
+        var precio = Number(card.getAttribute("data-precio")) || 0;
+        agregarAlCarrito(id, nombre, precio);
+        irAComanda();
+      });
+    });
+
+    function agregarAlCarrito(id, nombre, precio) {
+      var containerChips = document.getElementById("chips-" + id);
+      var mods = [];
+      if (containerChips) {
+        containerChips.querySelectorAll(".chip-item.active").forEach(function (c) {
+          mods.push(c.textContent.trim());
+          c.classList.remove("active");
+        });
+      }
+
+      var notaFinal = mods.length > 0 ? mods.join(", ") : "";
+      carrito.push({ id: id, nombre: nombre, precio: precio, cantidad: 1, nota: notaFinal });
+      renderCarrito();
+    }
+
+    function quitarItem(idx) {
+      carrito.splice(idx, 1);
       renderCarrito();
     }
 
     function renderCarrito() {
-      const lista = document.getElementById("lista-pedido");
-      const totalEl = document.getElementById("total-pedido");
-      const floatItems = document.getElementById("resumen-flotante-items");
-      const floatTotal = document.getElementById("resumen-flotante-total");
+      var cont = document.getElementById("lista-carrito");
+      var totalEl = document.getElementById("total-comanda");
+      var barItems = document.getElementById("bar-items");
+      var barTotal = document.getElementById("bar-total");
 
-      lista.innerHTML = "";
-      let total = 0;
+      cont.innerHTML = "";
+      var total = 0;
 
       if (carrito.length === 0) {
-        lista.innerHTML = '<li class="item-pedido-row" style="color:var(--muted);">Aún no has agregado productos a tu comanda.</li>';
+        cont.innerHTML = '<p style="color:var(--muted);">No has seleccionado platos aún.</p>';
         totalEl.textContent = "$0";
-        if (floatItems) floatItems.textContent = "0 productos";
-        if (floatTotal) floatTotal.textContent = "$0";
+        barItems.textContent = "0 ítems";
+        barTotal.textContent = "$0";
+        actualizarBarraFlotante();
         return;
       }
 
-      carrito.forEach((item, idx) => {
+      carrito.forEach(function (item, idx) {
         total += item.precio * item.cantidad;
-        const li = document.createElement("li");
-        li.className = "item-pedido-row";
-        const notaTxt = item.nota ? ' <em style="color:var(--muted);">(' + item.nota + ')</em>' : "";
-        li.innerHTML =
-          "<div><strong>" + item.cantidad + "x " + item.nombre + "</strong>" + notaTxt + "</div>" +
-          '<div style="display:flex; align-items:center; gap:10px;">' +
-            "<strong>" + formatoCOP(item.precio * item.cantidad) + "</strong>" +
-            '<button type="button" class="btn-quitar" onclick="quitarItem(' + idx + ')">Quitar</button>' +
-          "</div>";
-        lista.appendChild(li);
+        var div = document.createElement("div");
+        div.className = "item-comanda";
+
+        var leftDiv = document.createElement("div");
+        var strongNombre = document.createElement("strong");
+        strongNombre.textContent = item.nombre;
+        leftDiv.appendChild(strongNombre);
+
+        if (item.nota) {
+          var br = document.createElement("br");
+          var smallNota = document.createElement("small");
+          smallNota.style.color = "var(--terracota)";
+          smallNota.style.fontWeight = "700";
+          smallNota.textContent = "(" + item.nota + ")";
+          leftDiv.appendChild(br);
+          leftDiv.appendChild(smallNota);
+        }
+
+        var rightDiv = document.createElement("div");
+        rightDiv.style.display = "flex";
+        rightDiv.style.alignItems = "center";
+        rightDiv.style.gap = "10px";
+
+        var strongPrecio = document.createElement("strong");
+        strongPrecio.textContent = "$" + Number(item.precio).toLocaleString("es-CO");
+
+        var btnQuitar = document.createElement("button");
+        btnQuitar.type = "button";
+        btnQuitar.textContent = "X";
+        btnQuitar.style.border = "none";
+        btnQuitar.style.background = "transparent";
+        btnQuitar.style.color = "red";
+        btnQuitar.style.fontWeight = "800";
+        btnQuitar.style.cursor = "pointer";
+        btnQuitar.addEventListener("click", function () {
+          quitarItem(idx);
+        });
+
+        rightDiv.appendChild(strongPrecio);
+        rightDiv.appendChild(btnQuitar);
+
+        div.appendChild(leftDiv);
+        div.appendChild(rightDiv);
+        cont.appendChild(div);
       });
 
-      totalEl.textContent = formatoCOP(total);
-      if (floatItems) floatItems.textContent = carrito.length + (carrito.length === 1 ? " producto" : " productos");
-      if (floatTotal) floatTotal.textContent = formatoCOP(total);
+      var totalFormateado = "$" + total.toLocaleString("es-CO");
+      totalEl.textContent = totalFormateado;
+      barItems.textContent = carrito.length + (carrito.length === 1 ? " plato" : " platos");
+      barTotal.textContent = totalFormateado;
+      actualizarBarraFlotante();
+    }
+
+    function filtrarPlatos() {
+      var q = document.getElementById("buscador-platos").value.toLowerCase().trim();
+      if (q) {
+        document.querySelectorAll(".seccion-cat").forEach(function (sec) {
+          sec.classList.add("visible");
+        });
+      } else {
+        irACategoriaIndice(indiceCategoriaActual);
+      }
+
+      document.querySelectorAll(".card-plato").forEach(function (card) {
+        var nombre = card.getAttribute("data-nombre") || "";
+        var coincide = !q || nombre.indexOf(q) !== -1;
+        card.classList.toggle("oculto-filtro", !coincide);
+      });
     }
 
     async function enviarPedido() {
-      if (carrito.length === 0) {
-        mostrarAviso("Agrega al menos un producto antes de enviar el pedido.", "error");
-        return;
-      }
-      const mesa = document.getElementById("selector-mesa").value;
-      const total = carrito.reduce((acc, item) => acc + item.precio * item.cantidad, 0);
+      if (carrito.length === 0) return;
+      var mesa = obtenerMesaActual();
+      var total = carrito.reduce(function (a, b) {
+        return a + b.precio;
+      }, 0);
 
-      try {
-        const res = await fetch("/api/pedidos", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ mesa, items: carrito, total }),
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) {
-          throw new Error(data.detail || "Error al enviar pedido (" + res.status + ")");
-        }
+      var res = await fetch("/api/pedidos", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          mesa: mesa,
+          cliente_nombre: comensal.nombre,
+          cliente_telefono: comensal.telefono,
+          items: carrito,
+          total: total
+        })
+      });
+
+      var aviso = document.getElementById("aviso-pedido");
+      if (res.ok) {
         carrito = [];
         renderCarrito();
-        await cargarEstadoMesa();
-        mostrarAviso("Pedido enviado a cocina para la Mesa " + mesa + ".", "ok");
-      } catch (err) {
-        const msg = err && err.message ? err.message : "No se pudo enviar el pedido.";
-        mostrarAviso(msg, "error");
+        aviso.textContent = "¡Pedido enviado a cocina para la Mesa " + mesa + "! Pasando a calificación...";
+        aviso.className = "aviso-alerta ok";
+        setTimeout(function () {
+          aviso.className = "aviso-alerta";
+          irAPantalla("pantalla-calificacion");
+        }, 900);
+      } else {
+        aviso.textContent = "No se pudo enviar el pedido. Revisa e intenta de nuevo.";
+        aviso.className = "aviso-alerta error";
       }
     }
 
-    async function enviarSolicitudMesa(motivo) {
-      const mesa = document.getElementById("selector-mesa").value;
-      try {
-        const res = await fetch("/api/solicitud-mesa", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ mesa, motivo }),
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(data.detail || "No se pudo enviar la solicitud");
-        await cargarEstadoMesa();
-        mostrarAviso('Solicitud "' + motivo + '" enviada para la Mesa ' + mesa + ".", "ok");
-      } catch (err) {
-        mostrarAviso(err.message || "Error al enviar solicitud", "error");
+    async function solicitarMesa(motivo) {
+      var mesa = obtenerMesaActual();
+      await fetch("/api/solicitud-mesa", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          mesa: mesa,
+          cliente_nombre: comensal.nombre || "Comensal",
+          motivo: motivo
+        })
+      });
+      alert('Solicitud "' + motivo + '" enviada para la Mesa ' + mesa);
+    }
+
+    function cambiarMesa() {
+      var mesa = obtenerMesaActual();
+      document.body.setAttribute("data-mesa", mesa);
+      var elReg = document.getElementById("texto-mesa-registro");
+      var elRes = document.getElementById("resumen-mesa");
+      if (elReg) elReg.textContent = mesa;
+      if (elRes) elRes.textContent = mesa;
+      var url = new URL(window.location.href);
+      url.searchParams.set("mesa", mesa);
+      window.history.replaceState({}, "", url.toString());
+    }
+
+    function elegirEstrella(val) {
+      calificacionEstrellas = val;
+      document.querySelectorAll("#fila-estrellas .btn-estrella").forEach(function (btn) {
+        var bVal = Number(btn.getAttribute("data-val"));
+        btn.classList.toggle("activa", bVal <= val);
+      });
+    }
+
+    async function enviarCalificacion() {
+      var mesa = obtenerMesaActual();
+      var comentario = document.getElementById("comentario-calificacion").value.trim();
+      var aviso = document.getElementById("aviso-calificacion");
+
+      var res = await fetch("/api/calificacion", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          mesa: mesa,
+          cliente_nombre: comensal.nombre || "Comensal",
+          estrellas: calificacionEstrellas,
+          comentario: comentario
+        })
+      });
+
+      if (res.ok) {
+        aviso.textContent = "¡Gracias por tu calificación en Restaurante El Oasis!";
+        aviso.className = "aviso-alerta ok";
+      } else {
+        aviso.textContent = "No se pudo guardar la calificación.";
+        aviso.className = "aviso-alerta error";
       }
     }
 
     renderCarrito();
-    cargarEstadoMesa();
-    setInterval(sincronizarEnVivo, 3000);
   </script>
 </body>
-</html>
