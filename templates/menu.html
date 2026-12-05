@@ -1,11 +1,16 @@
-<script type="application/json" id="categorias-json">{{ categorias | tojson }}</script>
-
-  <script>
+<script>
     var carrito = [];
     var comensal = { nombre: "", telefono: "" };
     var calificacionEstrellas = 5;
-    var categoriasLista = JSON.parse(document.getElementById("categorias-json").textContent || "[]");
+    var categoriasLista = JSON.parse(
+      (document.getElementById("categorias-json") && document.getElementById("categorias-json").textContent) || "[]"
+    );
     var indiceCategoriaActual = 0;
+
+    function setTextoSeguro(id, texto) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = texto;
+    }
 
     function obtenerMesaActual() {
       var sel = document.getElementById("selector-mesa");
@@ -26,7 +31,10 @@
 
     function actualizarBarraFlotante() {
       var bar = document.getElementById("barra-flotante");
-      var menuActiva = document.getElementById("pantalla-menu").classList.contains("activa");
+      var pantallaMenu = document.getElementById("pantalla-menu");
+      if (!bar) return;
+
+      var menuActiva = pantallaMenu ? pantallaMenu.classList.contains("activa") : false;
       if (menuActiva && carrito.length > 0) {
         bar.classList.add("visible");
       } else {
@@ -35,26 +43,31 @@
     }
 
     function iniciarMenu() {
-      var nom = document.getElementById("input-nombre").value.trim();
-      var tel = document.getElementById("input-telefono").value.trim();
+      var inputNom = document.getElementById("input-nombre");
+      var inputTel = document.getElementById("input-telefono");
       var aviso = document.getElementById("aviso-registro");
 
+      var nom = inputNom ? inputNom.value.trim() : "";
+      var tel = inputTel ? inputTel.value.trim() : "";
+
       if (!nom || !tel) {
-        aviso.textContent = "Por favor escribe tu nombre y apellidos y tu número de teléfono.";
-        aviso.className = "aviso-alerta error";
+        if (aviso) {
+          aviso.textContent = "Por favor escribe tu nombre y apellidos y tu número de teléfono.";
+          aviso.className = "aviso-alerta error";
+        }
         return;
       }
 
-      aviso.className = "aviso-alerta";
+      if (aviso) aviso.className = "aviso-alerta";
       comensal.nombre = nom;
       comensal.telefono = tel;
 
       var mesaActual = obtenerMesaActual();
-      document.getElementById("badge-comensal").textContent = nom;
-      document.getElementById("badge-telefono").textContent = tel;
-      document.getElementById("resumen-nombre").textContent = nom;
-      document.getElementById("resumen-telefono").textContent = tel;
-      document.getElementById("resumen-mesa").textContent = mesaActual;
+      setTextoSeguro("badge-comensal", nom);
+      setTextoSeguro("badge-telefono", tel);
+      setTextoSeguro("resumen-nombre", nom);
+      setTextoSeguro("resumen-telefono", tel);
+      setTextoSeguro("resumen-mesa", mesaActual);
 
       irAPantalla("pantalla-menu");
       irACategoriaIndice(0);
@@ -78,7 +91,8 @@
 
     function seleccionarCategoriaPorBoton(btn) {
       var idx = Number(btn.getAttribute("data-idx"));
-      document.getElementById("buscador-platos").value = "";
+      var buscador = document.getElementById("buscador-platos");
+      if (buscador) buscador.value = "";
       filtrarPlatos();
       irACategoriaIndice(idx);
     }
@@ -88,7 +102,7 @@
         irAPantalla("pantalla-registro");
         return;
       }
-      document.getElementById("resumen-mesa").textContent = obtenerMesaActual();
+      setTextoSeguro("resumen-mesa", obtenerMesaActual());
       renderCarrito();
       irAPantalla("pantalla-carrito");
     }
@@ -135,75 +149,80 @@
       var barItems = document.getElementById("bar-items");
       var barTotal = document.getElementById("bar-total");
 
-      cont.innerHTML = "";
       var total = 0;
+      carrito.forEach(function (item) {
+        total += item.precio * item.cantidad;
+      });
+      var totalFormateado = "$" + total.toLocaleString("es-CO");
 
-      if (carrito.length === 0) {
-        cont.innerHTML = '<p style="color:var(--muted);">No has seleccionado platos aún.</p>';
-        totalEl.textContent = "$0";
-        barItems.textContent = "0 ítems";
-        barTotal.textContent = "$0";
-        actualizarBarraFlotante();
-        return;
+      if (cont) {
+        cont.innerHTML = "";
+        if (carrito.length === 0) {
+          cont.innerHTML = '<p style="color:var(--muted);">No has seleccionado platos aún.</p>';
+        } else {
+          carrito.forEach(function (item, idx) {
+            var div = document.createElement("div");
+            div.className = "item-comanda";
+
+            var leftDiv = document.createElement("div");
+            var strongNombre = document.createElement("strong");
+            strongNombre.textContent = item.nombre;
+            leftDiv.appendChild(strongNombre);
+
+            if (item.nota) {
+              var br = document.createElement("br");
+              var smallNota = document.createElement("small");
+              smallNota.style.color = "var(--terracota)";
+              smallNota.style.fontWeight = "700";
+              smallNota.textContent = "(" + item.nota + ")";
+              leftDiv.appendChild(br);
+              leftDiv.appendChild(smallNota);
+            }
+
+            var rightDiv = document.createElement("div");
+            rightDiv.style.display = "flex";
+            rightDiv.style.alignItems = "center";
+            rightDiv.style.gap = "10px";
+
+            var strongPrecio = document.createElement("strong");
+            strongPrecio.textContent = "$" + Number(item.precio).toLocaleString("es-CO");
+
+            var btnQuitar = document.createElement("button");
+            btnQuitar.type = "button";
+            btnQuitar.textContent = "X";
+            btnQuitar.style.border = "none";
+            btnQuitar.style.background = "transparent";
+            btnQuitar.style.color = "red";
+            btnQuitar.style.fontWeight = "800";
+            btnQuitar.style.cursor = "pointer";
+            btnQuitar.addEventListener("click", function () {
+              quitarItem(idx);
+            });
+
+            rightDiv.appendChild(strongPrecio);
+            rightDiv.appendChild(btnQuitar);
+
+            div.appendChild(leftDiv);
+            div.appendChild(rightDiv);
+            cont.appendChild(div);
+          });
+        }
       }
 
-      carrito.forEach(function (item, idx) {
-        total += item.precio * item.cantidad;
-        var div = document.createElement("div");
-        div.className = "item-comanda";
+      if (totalEl) totalEl.textContent = carrito.length === 0 ? "$0" : totalFormateado;
+      if (barItems) {
+        barItems.textContent = carrito.length === 0
+          ? "0 ítems"
+          : carrito.length + (carrito.length === 1 ? " plato" : " platos");
+      }
+      if (barTotal) barTotal.textContent = carrito.length === 0 ? "$0" : totalFormateado;
 
-        var leftDiv = document.createElement("div");
-        var strongNombre = document.createElement("strong");
-        strongNombre.textContent = item.nombre;
-        leftDiv.appendChild(strongNombre);
-
-        if (item.nota) {
-          var br = document.createElement("br");
-          var smallNota = document.createElement("small");
-          smallNota.style.color = "var(--terracota)";
-          smallNota.style.fontWeight = "700";
-          smallNota.textContent = "(" + item.nota + ")";
-          leftDiv.appendChild(br);
-          leftDiv.appendChild(smallNota);
-        }
-
-        var rightDiv = document.createElement("div");
-        rightDiv.style.display = "flex";
-        rightDiv.style.alignItems = "center";
-        rightDiv.style.gap = "10px";
-
-        var strongPrecio = document.createElement("strong");
-        strongPrecio.textContent = "$" + Number(item.precio).toLocaleString("es-CO");
-
-        var btnQuitar = document.createElement("button");
-        btnQuitar.type = "button";
-        btnQuitar.textContent = "X";
-        btnQuitar.style.border = "none";
-        btnQuitar.style.background = "transparent";
-        btnQuitar.style.color = "red";
-        btnQuitar.style.fontWeight = "800";
-        btnQuitar.style.cursor = "pointer";
-        btnQuitar.addEventListener("click", function () {
-          quitarItem(idx);
-        });
-
-        rightDiv.appendChild(strongPrecio);
-        rightDiv.appendChild(btnQuitar);
-
-        div.appendChild(leftDiv);
-        div.appendChild(rightDiv);
-        cont.appendChild(div);
-      });
-
-      var totalFormateado = "$" + total.toLocaleString("es-CO");
-      totalEl.textContent = totalFormateado;
-      barItems.textContent = carrito.length + (carrito.length === 1 ? " plato" : " platos");
-      barTotal.textContent = totalFormateado;
       actualizarBarraFlotante();
     }
 
     function filtrarPlatos() {
-      var q = document.getElementById("buscador-platos").value.toLowerCase().trim();
+      var buscador = document.getElementById("buscador-platos");
+      var q = buscador ? buscador.value.toLowerCase().trim() : "";
       if (q) {
         document.querySelectorAll(".seccion-cat").forEach(function (sec) {
           sec.classList.add("visible");
@@ -242,13 +261,15 @@
       if (res.ok) {
         carrito = [];
         renderCarrito();
-        aviso.textContent = "¡Pedido enviado a cocina para la Mesa " + mesa + "! Pasando a calificación...";
-        aviso.className = "aviso-alerta ok";
+        if (aviso) {
+          aviso.textContent = "¡Pedido enviado a cocina para la Mesa " + mesa + "! Pasando a calificación...";
+          aviso.className = "aviso-alerta ok";
+        }
         setTimeout(function () {
-          aviso.className = "aviso-alerta";
+          if (aviso) aviso.className = "aviso-alerta";
           irAPantalla("pantalla-calificacion");
         }, 900);
-      } else {
+      } else if (aviso) {
         aviso.textContent = "No se pudo enviar el pedido. Revisa e intenta de nuevo.";
         aviso.className = "aviso-alerta error";
       }
@@ -271,10 +292,8 @@
     function cambiarMesa() {
       var mesa = obtenerMesaActual();
       document.body.setAttribute("data-mesa", mesa);
-      var elReg = document.getElementById("texto-mesa-registro");
-      var elRes = document.getElementById("resumen-mesa");
-      if (elReg) elReg.textContent = mesa;
-      if (elRes) elRes.textContent = mesa;
+      setTextoSeguro("texto-mesa-registro", mesa);
+      setTextoSeguro("resumen-mesa", mesa);
       var url = new URL(window.location.href);
       url.searchParams.set("mesa", mesa);
       window.history.replaceState({}, "", url.toString());
@@ -290,7 +309,8 @@
 
     async function enviarCalificacion() {
       var mesa = obtenerMesaActual();
-      var comentario = document.getElementById("comentario-calificacion").value.trim();
+      var inputCom = document.getElementById("comentario-calificacion");
+      var comentario = inputCom ? inputCom.value.trim() : "";
       var aviso = document.getElementById("aviso-calificacion");
 
       var res = await fetch("/api/calificacion", {
@@ -304,15 +324,19 @@
         })
       });
 
-      if (res.ok) {
-        aviso.textContent = "¡Gracias por tu calificación en Restaurante El Oasis!";
-        aviso.className = "aviso-alerta ok";
-      } else {
-        aviso.textContent = "No se pudo guardar la calificación.";
-        aviso.className = "aviso-alerta error";
+      if (aviso) {
+        if (res.ok) {
+          aviso.textContent = "¡Gracias por tu calificación en Restaurante El Oasis!";
+          aviso.className = "aviso-alerta ok";
+        } else {
+          aviso.textContent = "No se pudo guardar la calificación.";
+          aviso.className = "aviso-alerta error";
+        }
       }
     }
 
-    renderCarrito();
+    document.addEventListener("DOMContentLoaded", function () {
+      renderCarrito();
+    });
   </script>
 </body>
